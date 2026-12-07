@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 
 app = Flask(__name__)
 
@@ -8,7 +8,7 @@ sensor_value = 42
 
 @app.route('/')
 def index():
-    return "API сервер работает. Используйте /api/status, /api/relay/on, /api/relay/off"
+    return render_template('index.html')
 
 @app.route('/api/status')
 def get_status():
