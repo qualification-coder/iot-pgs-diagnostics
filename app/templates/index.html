@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пульт управления ПГС</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f0f0; margin-top: 50px; }
+        .panel { background: white; padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        .status { font-size: 20px; margin: 20px 0; }
+        button { font-size: 18px; padding: 10px 20px; margin: 10px; border: none; border-radius: 5px; cursor: pointer; color: white; }
+        .btn-on { background-color: #28a745; }
+        .btn-on:hover { background-color: #218838; }
+        .btn-off { background-color: #dc3545; }
+        .btn-off:hover { background-color: #c82333; }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <h1>Пульт управления ПГС</h1>
+        <div class="status">
+            Статус реле: <span id="relay-status">Загрузка...</span>
+        </div>
+        <button class="btn-on" onclick="controlRelay('on')">Включить реле</button>
+        <button class="btn-off" onclick="controlRelay('off')">Выключить реле</button>
+    </div>
+
+    <script>
+        // Функция для получения текущего статуса
+        function updateStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    const statusElement = document.getElementById('relay-status');
+                    if (data.relay_state) {
+                        statusElement.innerText = 'ВКЛЮЧЕНО';
+                        statusElement.style.color = 'green';
+                    } else {
+                        statusElement.innerText = 'ВЫКЛЮЧЕНО';
+                        statusElement.style.color = 'red';
+                    }
+                });
+        }
+
+        // Функция для отправки команды
+        function controlRelay(action) {
+            fetch('/api/relay/' + action)
+                .then(response => response.json())
+                .then(data => {
+                    updateStatus(); // Обновляем статус после команды
+                });
+        }
+
+        // Обновляем статус при загрузке страницы
+        window.onload = updateStatus;
+    </script>
+</body>
+</html>
